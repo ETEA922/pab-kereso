@@ -180,6 +180,20 @@ a {
     color: #765126;
 }
 
+a:hover {
+    color: #523817;
+}
+
+.site-link {
+    color: inherit;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.site-link:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 520px) {
     .search-row {
         flex-direction: column;
@@ -201,8 +215,28 @@ a {
 <div class="container">
 
 <header>
-    <h1>P.Á.B. Kódkereső</h1>
-    <p>Pinguán Unio – Hivatalos nyilvántartás</p>
+    <h1>
+        <a
+            class="site-link"
+            href="https://pinguana.fandom.com/hu/wiki/P.Á.N._Kód"
+            target="_blank"
+            rel="noopener"
+        >
+            P.Á.B. Kódkereső
+        </a>
+    </h1>
+
+    <p>
+        <a
+            class="site-link"
+            href="https://pinguana.fandom.com/hu/wiki/Main_Page"
+            target="_blank"
+            rel="noopener"
+        >
+            Pinguán Unio
+        </a>
+        – Hivatalos nyilvántartás
+    </p>
 </header>
 
 <section class="search-box">
@@ -253,6 +287,16 @@ a {
             <span id="status"></span>
         </div>
 
+        <div id="organizationRow" style="display:none;">
+            <strong>Szervezet:</strong>
+            <span id="organization"></span>
+        </div>
+
+        <div id="symbolRow" style="display:none;">
+            <strong>Jelölés:</strong>
+            <span id="symbol"></span>
+        </div>
+
     </div>
 
     <div class="description" id="description"></div>
@@ -262,8 +306,28 @@ a {
 </section>
 
 <footer>
-    Pinguán Unio – P.Á.B. Kódnyilvántartás
+    <a
+        class="site-link"
+        href="https://pinguana.fandom.com/hu/wiki/Main_Page"
+        target="_blank"
+        rel="noopener"
+    >
+        Pinguán Unio
+    </a>
+    – P.Á.B. Kódnyilvántartás
+
+    <br><br>
+
+    <a
+        href="https://pinguana.fandom.com/hu/wiki/P.Á.N._Kód"
+        target="_blank"
+        rel="noopener"
+    >
+        P.Á.N. Kód
+    </a>
+
     <br>
+
     <a
         href="https://pinguana.fandom.com/hu/wiki/Main_Page"
         target="_blank"
@@ -303,19 +367,6 @@ async function apiRequest(parameters) {
     }
 
     return data;
-}
-
-
-// Fájlnevek egységesítése
-
-function normalizeFilename(name) {
-
-    return String(name)
-        .replace(/_/g, " ")
-        .normalize("NFC")
-        .trim()
-        .toLocaleLowerCase("hu");
-
 }
 
 
@@ -366,22 +417,15 @@ async function getImageUrl(filename) {
             const data = await apiRequest({
 
                 action: "query",
-
                 titles: namespace + filename,
-
                 prop: "imageinfo",
-
                 iiprop: "url",
-
                 format: "json",
-
                 origin: "*"
 
             });
 
-            const pages = Object.values(
-                data.query.pages
-            );
+            const pages = Object.values(data.query.pages);
 
             for (const page of pages) {
 
@@ -407,8 +451,6 @@ async function getImageUrl(filename) {
         }
 
     }
-
-    // Tartalék megoldás
 
     return (
         "https://pinguana.fandom.com/wiki/Special:FilePath/" +
@@ -443,10 +485,7 @@ async function displayImage(image, container) {
 
     errorMessage.style.display = "none";
 
-    img.onerror = async function() {
-
-        // Ha az API-cím nem működött,
-        // megpróbáljuk a közvetlen fájlútvonalat.
+    img.onerror = function() {
 
         if (!img.dataset.fallback) {
 
@@ -467,9 +506,7 @@ async function displayImage(image, container) {
     };
 
     card.appendChild(img);
-
     card.appendChild(errorMessage);
-
     card.appendChild(caption);
 
     container.appendChild(card);
@@ -554,6 +591,41 @@ async function search() {
         document.getElementById("description").textContent =
             entry.leiras || "";
 
+        // Szervezet
+
+        const organizationRow =
+            document.getElementById("organizationRow");
+
+        if (entry.szervezet) {
+
+            document.getElementById("organization").textContent =
+                entry.szervezet;
+
+            organizationRow.style.display = "block";
+
+        } else {
+
+            organizationRow.style.display = "none";
+
+        }
+
+        // Jelölés
+
+        const symbolRow =
+            document.getElementById("symbolRow");
+
+        if (entry.jeloles) {
+
+            document.getElementById("symbol").textContent =
+                entry.jeloles;
+
+            symbolRow.style.display = "block";
+
+        } else {
+
+            symbolRow.style.display = "none";
+
+        }
 
         // Képek
 
