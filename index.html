@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>P.Á.B. Kódkereső – Pinguán Unió</title>
 
 <style>
@@ -136,13 +137,21 @@ button:hover {
 }
 
 .image-card img {
+    display: block;
     width: 100%;
     max-height: 260px;
+    min-height: 100px;
     object-fit: contain;
 }
 
 .image-card p {
     font-weight: bold;
+}
+
+.image-error {
+    padding: 25px 10px;
+    color: #8b3025;
+    font-size: 14px;
 }
 
 .message {
@@ -180,6 +189,7 @@ a {
 </head>
 
 <body>
+
 <div class="container">
 
 <header>
@@ -188,17 +198,26 @@ a {
 </header>
 
 <section class="search-box">
-    <label for="code">Add meg a keresett P.Á.B. kódot!</label>
+
+    <label for="code">
+        Add meg a keresett P.Á.B. kódot!
+    </label>
 
     <div class="search-row">
+
         <input
             id="code"
             type="text"
             placeholder="Például: AA 000000"
             autocomplete="off"
         >
-        <button id="searchButton">Keresés</button>
+
+        <button id="searchButton">
+            Keresés
+        </button>
+
     </div>
+
 </section>
 
 <div id="message" class="message">
@@ -206,23 +225,43 @@ a {
 </div>
 
 <section id="result">
+
     <h2 id="name"></h2>
 
     <div class="info">
-        <div><strong>Kód:</strong> <span id="codeResult"></span></div>
-        <div><strong>Kategória:</strong> <span id="category"></span></div>
-        <div><strong>Állapot:</strong> <span id="status"></span></div>
+
+        <div>
+            <strong>Kód:</strong>
+            <span id="codeResult"></span>
+        </div>
+
+        <div>
+            <strong>Kategória:</strong>
+            <span id="category"></span>
+        </div>
+
+        <div>
+            <strong>Állapot:</strong>
+            <span id="status"></span>
+        </div>
+
     </div>
 
     <div class="description" id="description"></div>
 
     <div class="images" id="images"></div>
+
 </section>
 
 <footer>
     Pinguán Unió – P.Á.B. Kódnyilvántartás
     <br>
-    <a href="https://pinguana.fandom.com/hu/wiki/Main_Page" target="_blank">
+
+    <a
+        href="https://pinguana.fandom.com/hu/wiki/Main_Page"
+        target="_blank"
+        rel="noopener"
+    >
         Pinguána-wiki
     </a>
 </footer>
@@ -230,9 +269,11 @@ a {
 </div>
 
 <script>
+
 const API = "https://pinguana.fandom.com/hu/api.php";
 
 async function apiRequest(parameters) {
+
     const url = new URL(API);
 
     for (const [key, value] of Object.entries(parameters)) {
@@ -248,121 +289,243 @@ async function apiRequest(parameters) {
     return response.json();
 }
 
+// Adatbázis betöltése a Fandomról
+
 async function loadDatabase() {
+
     const data = await apiRequest({
+
         action: "parse",
         page: "P.Á.B._API",
         prop: "text",
         format: "json",
         origin: "*"
+
     });
 
     const html = data.parse.text["*"];
-    const parsed = new DOMParser().parseFromString(html, "text/html");
+
+    const parsed = new DOMParser().parseFromString(
+        html,
+        "text/html"
+    );
 
     const content = (
         parsed.querySelector(".mw-parser-output") || parsed.body
     ).textContent.trim();
 
     return JSON.parse(content);
+
 }
 
+// Képek pontos URL-jének lekérése a Fandom API-jából
+
 async function loadImages(files) {
-    if (!files.length) return {};
+
+    if (!files.length) {
+        return {};
+    }
 
     const data = await apiRequest({
+
         action: "query",
-        titles: files.map(file => "File:" + file).join("|"),
+
+        titles: files.map(
+            file => "File:" + file
+        ).join("|"),
+
         prop: "imageinfo",
         iiprop: "url",
         format: "json",
         origin: "*"
+
     });
 
     const result = {};
 
     for (const page of Object.values(data.query.pages)) {
-        if (page.imageinfo && page.imageinfo.length) {
-            const filename = page.title.replace(/^File:/, "");
+
+        if (
+            page.imageinfo &&
+            page.imageinfo.length > 0
+        ) {
+
+            const filename = page.title.replace(
+                /^File:/,
+                ""
+            );
+
             result[filename] = page.imageinfo[0].url;
+
         }
+
     }
 
     return result;
+
 }
 
+// Keresés
+
 async function search() {
+
     const input = document.getElementById("code");
-    const code = input.value.trim().toUpperCase();
+
+    const code = input.value
+        .trim()
+        .toUpperCase();
 
     const message = document.getElementById("message");
+
     const result = document.getElementById("result");
 
     result.style.display = "none";
+
     message.textContent = "Keresés folyamatban...";
 
     if (!code) {
-        message.textContent = "Kérlek, adj meg egy kódot!";
+
+        message.textContent =
+            "Kérlek, adj meg egy kódot!";
+
         return;
+
     }
 
     try {
+
         const database = await loadDatabase();
+
         const entry = database[code];
 
         if (!entry) {
-            message.textContent = "Nem található ilyen P.Á.B. kód.";
+
+            message.textContent =
+                "Nem található ilyen P.Á.B. kód.";
+
             return;
+
         }
 
-        document.getElementById("name").textContent = entry.nev || "";
-        document.getElementById("codeResult").textContent = code;
+        // Alapadatok megjelenítése
+
+        document.getElementById("name").textContent =
+            entry.nev || "";
+
+        document.getElementById("codeResult").textContent =
+            code;
+
         document.getElementById("category").textContent =
             entry.kategoria || "Nincs megadva";
+
         document.getElementById("status").textContent =
             entry.allapot || "Nincs megadva";
+
         document.getElementById("description").textContent =
             entry.leiras || "";
 
-        const imageContainer = document.getElementById("images");
+        // Képek megjelenítése
+
+        const imageContainer =
+            document.getElementById("images");
+
         imageContainer.replaceChildren();
 
-        const files = (entry.kepek || []).map(image => image.fajl);
+        const files = (entry.kepek || []).map(
+            image => image.fajl
+        );
+
         const imageUrls = await loadImages(files);
 
         for (const image of (entry.kepek || [])) {
+
             const card = document.createElement("div");
+
             card.className = "image-card";
 
             const img = document.createElement("img");
+
             img.alt = image.felirat || image.fajl;
 
-            img.src = imageUrls[image.fajl] ||
-                "https://pinguana.fandom.com/wiki/Special:FilePath/" +
-                encodeURIComponent(image.fajl);
+            // Elsődlegesen a Fandom API által visszaadott
+            // pontos kép-URL-t használjuk.
+
+            const imageUrl = imageUrls[image.fajl];
+
+            if (imageUrl) {
+
+                img.src = imageUrl;
+
+            } else {
+
+                // Tartalék képútvonal
+
+                img.src =
+                    "https://pinguana.fandom.com/wiki/Special:FilePath/" +
+                    encodeURIComponent(image.fajl);
+
+            }
+
+            img.onerror = function() {
+
+                this.style.display = "none";
+
+                const error = document.createElement("div");
+
+                error.className = "image-error";
+
+                error.textContent =
+                    "A kép nem tölthető be: " + image.fajl;
+
+                card.insertBefore(error, caption);
+
+            };
 
             const caption = document.createElement("p");
-            caption.textContent = image.felirat || "";
+
+            caption.textContent =
+                image.felirat || "";
 
             card.append(img, caption);
+
             imageContainer.appendChild(card);
+
         }
 
         message.textContent = "";
+
         result.style.display = "block";
 
     } catch (error) {
+
         console.error(error);
+
         message.textContent =
-            "Nem sikerült betölteni az adatokat. Próbáld újra később.";
+            "Nem sikerült betölteni az adatokat. " +
+            "Ellenőrizd az internetkapcsolatot, majd próbáld újra.";
+
     }
+
 }
 
-document.getElementById("searchButton").addEventListener("click", search);
+// Keresés gomb
 
-document.getElementById("code").addEventListener("keydown", event => {
-    if (event.key === "Enter") search();
-});
+document
+    .getElementById("searchButton")
+    .addEventListener("click", search);
+
+// Enter billentyű
+
+document
+    .getElementById("code")
+    .addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            search();
+        }
+
+    });
+
 </script>
 
 </body>
