@@ -17,9 +17,10 @@ body {
     padding: 30px 16px;
     font-family: Georgia, serif;
     color: #382817;
-    background:
-        linear-gradient(rgba(244,230,197,.92), rgba(232,211,167,.96)),
-        #ead8b2;
+    background: linear-gradient(
+        rgba(244,230,197,.92),
+        rgba(232,211,167,.96)
+    );
     min-height: 100vh;
 }
 
@@ -123,7 +124,10 @@ button:hover {
 
 .images {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+    );
     gap: 20px;
     margin-top: 25px;
 }
@@ -139,19 +143,23 @@ button:hover {
 .image-card img {
     display: block;
     width: 100%;
-    max-height: 260px;
-    min-height: 100px;
+    height: 240px;
     object-fit: contain;
 }
 
 .image-card p {
     font-weight: bold;
+    margin-bottom: 4px;
 }
 
 .image-error {
-    padding: 25px 10px;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: #8b3025;
     font-size: 14px;
+    padding: 15px;
 }
 
 .message {
@@ -256,7 +264,6 @@ a {
 <footer>
     Pinguán Unió – P.Á.B. Kódnyilvántartás
     <br>
-
     <a
         href="https://pinguana.fandom.com/hu/wiki/Main_Page"
         target="_blank"
@@ -272,6 +279,9 @@ a {
 
 const API = "https://pinguana.fandom.com/hu/api.php";
 
+
+// Fandom API-kérés
+
 async function apiRequest(parameters) {
 
     const url = new URL(API);
@@ -283,13 +293,33 @@ async function apiRequest(parameters) {
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error("Az adatlekérés sikertelen.");
+        throw new Error("A Fandom API nem válaszolt megfelelően.");
     }
 
-    return response.json();
+    const data = await response.json();
+
+    if (data.error) {
+        throw new Error(data.error.info || "API-hiba.");
+    }
+
+    return data;
 }
 
-// Adatbázis betöltése a Fandomról
+
+// Fájlnevek egységesítése
+
+function normalizeFilename(name) {
+
+    return String(name)
+        .replace(/_/g, " ")
+        .normalize("NFC")
+        .trim()
+        .toLocaleLowerCase("hu");
+
+}
+
+
+// Adatbázis betöltése
 
 async function loadDatabase() {
 
@@ -311,59 +341,159 @@ async function loadDatabase() {
     );
 
     const content = (
-        parsed.querySelector(".mw-parser-output") || parsed.body
+        parsed.querySelector(".mw-parser-output") ||
+        parsed.body
     ).textContent.trim();
 
     return JSON.parse(content);
 
 }
 
-// Képek pontos URL-jének lekérése a Fandom API-jából
 
-async function loadImages(files) {
+// Egy kép pontos címének lekérése
 
-    if (!files.length) {
-        return {};
-    }
+async function getImageUrl(filename) {
 
-    const data = await apiRequest({
+    const namespaces = [
+        "File:",
+        "Fájl:"
+    ];
 
-        action: "query",
+    for (const namespace of namespaces) {
 
-        titles: files.map(
-            file => "File:" + file
-        ).join("|"),
+        try {
 
-        prop: "imageinfo",
-        iiprop: "url",
-        format: "json",
-        origin: "*"
+            const data = await apiRequest({
 
-    });
+                action: "query",
 
-    const result = {};
+                titles: namespace + filename,
 
-    for (const page of Object.values(data.query.pages)) {
+                prop: "imageinfo",
 
-        if (
-            page.imageinfo &&
-            page.imageinfo.length > 0
-        ) {
+                iiprop: "url",
 
-            const filename = page.title.replace(
-                /^File:/,
-                ""
+                format: "json",
+
+                origin: "*"
+
+            });
+
+            const pages = Object.values(
+                data.query.pages
             );
 
-            result[filename] = page.imageinfo[0].url;
+            for (const page of pages) {
+
+                if (
+                    page.imageinfo &&
+                    page.imageinfo.length > 0
+                ) {
+
+                    return page.imageinfo[0].url;
+
+                }
+
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Nem sikerült a fájlnév lekérése:",
+                namespace,
+                error
+            );
 
         }
 
     }
 
-    return result;
+    // Tartalék megoldás
+
+    return (
+        "https://pinguana.fandom.com/wiki/Special:FilePath/" +
+        encodeURIComponent(filename)
+    );
 
 }
+
+
+// Kép megjelenítése
+
+async function displayImage(image, container) {
+
+    const card = document.createElement("div");
+
+    card.className = "image-card";
+
+    const img = document.createElement("img");
+
+    img.alt = image.felirat || image.fajl;
+
+    const caption = document.createElement("p");
+
+    caption.textContent = image.felirat || image.fajl;
+
+    const errorMessage = document.createElement("div");
+
+    errorMessage.className = "image-error";
+
+    errorMessage.textContent =
+        "A kép nem tölthető be: " + image.fajl;
+
+    errorMessage.style.display = "none";
+
+    img.onerror = async function() {
+
+        // Ha az API-cím nem működött,
+        // megpróbáljuk a közvetlen fájlútvonalat.
+
+        if (!img.dataset.fallback) {
+
+            img.dataset.fallback = "true";
+
+            img.src =
+                "https://pinguana.fandom.com/wiki/Special:FilePath/" +
+                encodeURIComponent(image.fajl);
+
+            return;
+
+        }
+
+        img.style.display = "none";
+
+        errorMessage.style.display = "flex";
+
+    };
+
+    card.appendChild(img);
+
+    card.appendChild(errorMessage);
+
+    card.appendChild(caption);
+
+    container.appendChild(card);
+
+    try {
+
+        const imageUrl = await getImageUrl(image.fajl);
+
+        img.src = imageUrl;
+
+    } catch (error) {
+
+        console.error("Képbetöltési hiba:", error);
+
+        img.dataset.fallback = "true";
+
+        img.src =
+            "https://pinguana.fandom.com/wiki/Special:FilePath/" +
+            encodeURIComponent(image.fajl);
+
+    }
+
+}
+
 
 // Keresés
 
@@ -407,7 +537,7 @@ async function search() {
 
         }
 
-        // Alapadatok megjelenítése
+        // Alapadatok
 
         document.getElementById("name").textContent =
             entry.nev || "";
@@ -424,77 +554,26 @@ async function search() {
         document.getElementById("description").textContent =
             entry.leiras || "";
 
-        // Képek megjelenítése
+
+        // Képek
 
         const imageContainer =
             document.getElementById("images");
 
         imageContainer.replaceChildren();
 
-        const files = (entry.kepek || []).map(
-            image => image.fajl
-        );
-
-        const imageUrls = await loadImages(files);
-
-        for (const image of (entry.kepek || [])) {
-
-            const card = document.createElement("div");
-
-            card.className = "image-card";
-
-            const img = document.createElement("img");
-
-            img.alt = image.felirat || image.fajl;
-
-            // Elsődlegesen a Fandom API által visszaadott
-            // pontos kép-URL-t használjuk.
-
-            const imageUrl = imageUrls[image.fajl];
-
-            if (imageUrl) {
-
-                img.src = imageUrl;
-
-            } else {
-
-                // Tartalék képútvonal
-
-                img.src =
-                    "https://pinguana.fandom.com/wiki/Special:FilePath/" +
-                    encodeURIComponent(image.fajl);
-
-            }
-
-            img.onerror = function() {
-
-                this.style.display = "none";
-
-                const error = document.createElement("div");
-
-                error.className = "image-error";
-
-                error.textContent =
-                    "A kép nem tölthető be: " + image.fajl;
-
-                card.insertBefore(error, caption);
-
-            };
-
-            const caption = document.createElement("p");
-
-            caption.textContent =
-                image.felirat || "";
-
-            card.append(img, caption);
-
-            imageContainer.appendChild(card);
-
-        }
-
         message.textContent = "";
 
         result.style.display = "block";
+
+        for (const image of (entry.kepek || [])) {
+
+            await displayImage(
+                image,
+                imageContainer
+            );
+
+        }
 
     } catch (error) {
 
@@ -502,17 +581,19 @@ async function search() {
 
         message.textContent =
             "Nem sikerült betölteni az adatokat. " +
-            "Ellenőrizd az internetkapcsolatot, majd próbáld újra.";
+            "Próbáld újra később.";
 
     }
 
 }
+
 
 // Keresés gomb
 
 document
     .getElementById("searchButton")
     .addEventListener("click", search);
+
 
 // Enter billentyű
 
