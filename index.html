@@ -44,14 +44,19 @@ a {
 a:hover {
     color: #523817;
 }
-/* Menü */
+/* Felső menüsor */
 .menu-area {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: flex-end;
     gap: 12px;
     margin-top: 18px;
+}
+.menu-left {
+    display: flex;
+    justify-content: flex-start;
+    position: relative;
 }
 .menu-toggle {
     width: 48px;
@@ -76,10 +81,34 @@ a:hover {
     fill: none;
     stroke-linecap: round;
 }
+.selected-category {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border: 2px solid #98713c;
+    border-radius: 7px;
+    background: rgba(255,248,225,.8);
+    color: #765126;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.4;
+}
 .entry-count {
+    justify-self: end;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    border: 2px solid #98713c;
+    border-radius: 7px;
+    background: rgba(255,248,225,.8);
+    color: #765126;
     font-size: 15px;
     font-weight: bold;
-    color: #765126;
     white-space: nowrap;
 }
 .category-menu {
@@ -87,7 +116,7 @@ a:hover {
     position: absolute;
     z-index: 10;
     top: 54px;
-    right: 0;
+    left: 0;
     width: min(390px, calc(100vw - 32px));
     max-height: 70vh;
     overflow-y: auto;
@@ -255,7 +284,44 @@ footer {
     font-size: 14px;
     line-height: 2;
 }
-@media (max-width: 520px) {
+@media (max-width: 600px) {
+    .menu-area {
+        grid-template-columns: auto 1fr auto;
+        gap: 7px;
+    }
+    .selected-category {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+    .entry-count {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+    .menu-toggle {
+        width: 43px;
+        height: 43px;
+    }
+}
+@media (max-width: 420px) {
+    .menu-area {
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "menu count"
+            "selected selected";
+    }
+    .menu-left {
+        grid-area: menu;
+    }
+    .entry-count {
+        grid-area: count;
+    }
+    .selected-category {
+        grid-area: selected;
+        width: 100%;
+    }
+    .category-menu {
+        top: 50px;
+    }
     .search-row {
         flex-direction: column;
     }
@@ -264,9 +330,6 @@ footer {
     }
     #result {
         padding: 18px;
-    }
-    .entry-count {
-        font-size: 13px;
     }
 }
 </style>
@@ -282,23 +345,34 @@ footer {
         – Hivatalos nyilvántartás
     </p>
 </header>
-<!-- Kategóriamenü -->
+
+<!-- Felső menüsor -->
 <div class="menu-area">
-    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Kategóriamenü megnyitása" aria-expanded="false" aria-controls="categoryMenu">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 6h18"></path>
-            <path d="M3 12h18"></path>
-            <path d="M3 18h18"></path>
-        </svg>
-    </button>
-    <span id="entryCount" class="entry-count" aria-live="polite">Adatok betöltése...</span>
-    <nav id="categoryMenu" class="category-menu" aria-label="Adatbázis kategóriái">
-        <h2>Kategóriák</h2>
-        <div id="categoryList">
-            <div class="menu-message">A kategóriák betöltése...</div>
-        </div>
-    </nav>
+    <div class="menu-left">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Kategóriamenü megnyitása" aria-expanded="false" aria-controls="categoryMenu">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M3 12h18"></path>
+                <path d="M3 18h18"></path>
+            </svg>
+        </button>
+        <nav id="categoryMenu" class="category-menu" aria-label="Adatbázis kategóriái">
+            <h2>Kategóriák</h2>
+            <div id="categoryList">
+                <div class="menu-message">A kategóriák betöltése...</div>
+            </div>
+        </nav>
+    </div>
+
+    <div id="selectedCategory" class="selected-category" aria-live="polite">
+        Nincs kijelölt főkategória!
+    </div>
+
+    <span id="entryCount" class="entry-count" aria-live="polite">
+        Adatok betöltése...
+    </span>
 </div>
+
 <!-- Keresőmező -->
 <section class="search-box">
     <label for="code">
@@ -311,7 +385,9 @@ footer {
         <button id="searchButton">Keresés</button>
     </div>
 </section>
+
 <div id="message" class="message">Írd be a keresett kódot a kereséshez!</div>
+
 <!-- Keresési találat -->
 <section id="result">
     <h2 id="name"></h2>
@@ -323,6 +399,7 @@ footer {
     <div class="description" id="description"></div>
     <div class="images" id="images"></div>
 </section>
+
 <footer>
     <a href="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio" target="_blank" rel="noopener">Pinguán Unio</a>
     –
@@ -331,6 +408,7 @@ footer {
     <a href="https://pinguana.fandom.com/hu/wiki/Main_Page" target="_blank" rel="noopener">Pinguána-wiki</a>
 </footer>
 </div>
+
 <script>
 const API = "https://pinguana.fandom.com/hu/api.php";
 const WIKI_HOME = "https://pinguana.fandom.com/hu/wiki/Pinguán_Unio";
@@ -352,15 +430,6 @@ async function apiRequest(parameters) {
         throw new Error(data.error.info || "API-hiba.");
     }
     return data;
-}
-
-// Fájlnevek egységesítése
-function normalizeFilename(name) {
-    return String(name)
-        .replace(/\_/g, " ")
-        .normalize("NFC")
-        .trim()
-        .toLocaleLowerCase("hu");
 }
 
 // Adatbázis betöltése
@@ -390,6 +459,16 @@ function updateEntryCount(database) {
     const countElement = document.getElementById("entryCount");
     const count = Object.keys(database).length;
     countElement.textContent = count + " db bejegyzés";
+}
+
+// Kijelölt főkategória frissítése
+function updateSelectedCategory(entry) {
+    const element = document.getElementById("selectedCategory");
+    if (entry && entry.fokategoria) {
+        element.textContent = entry.fokategoria;
+    } else {
+        element.textContent = "Nincs kijelölt főkategória!";
+    }
 }
 
 // Kategóriák előállítása az adatbázisból
@@ -613,6 +692,7 @@ async function search() {
     const result = document.getElementById("result");
 
     result.style.display = "none";
+    updateSelectedCategory(null);
     message.textContent = "Keresés folyamatban...";
 
     if (!code) {
@@ -629,6 +709,8 @@ async function search() {
             message.textContent = "Nem található ilyen P.Á.B. kód.";
             return;
         }
+
+        updateSelectedCategory(entry);
 
         document.getElementById("name").textContent = entry.nev || "";
         document.getElementById("codeResult").textContent = code;
@@ -661,9 +743,11 @@ document.getElementById("code").addEventListener("keydown", event => {
     }
 });
 
-// Bejegyzésszám betöltése már az oldal megnyitásakor
+// Bejegyzésszám betöltése az oldal megnyitásakor
 loadDatabase()
-    .then(updateEntryCount)
+    .then(database => {
+        updateEntryCount(database);
+    })
     .catch(error => {
         console.error("Bejegyzésszám betöltési hiba:", error);
         document.getElementById("entryCount").textContent = "Nem elérhető";
