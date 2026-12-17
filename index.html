@@ -56,11 +56,12 @@ a:hover {
 .menu-left {
     display: flex;
     justify-content: flex-start;
-    position: relative;
     align-items: center;
+    gap: 8px;
+    position: relative;
 }
-.menu-toggle {
-    width: 48px;
+.menu-toggle,
+.pages-toggle {
     height: 45px;
     padding: 8px;
     display: flex;
@@ -69,9 +70,21 @@ a:hover {
     background: #765126;
     border: 1px solid #523817;
     border-radius: 7px;
+    color: white;
     cursor: pointer;
 }
-.menu-toggle:hover {
+.menu-toggle {
+    width: 48px;
+}
+.pages-toggle {
+    min-width: 78px;
+    padding: 8px 12px;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+}
+.menu-toggle:hover,
+.pages-toggle:hover {
     background: #523817;
 }
 .menu-toggle svg {
@@ -114,12 +127,13 @@ a:hover {
     font-weight: bold;
     white-space: nowrap;
 }
-.category-menu {
+/* Lenyló menük */
+.category-menu,
+.pages-menu {
     display: none;
     position: absolute;
     z-index: 10;
     top: 54px;
-    left: 0;
     width: min(390px, calc(100vw - 32px));
     max-height: 70vh;
     overflow-y: auto;
@@ -129,10 +143,18 @@ a:hover {
     border-radius: 10px;
     box-shadow: 0 6px 18px #6c4a2940;
 }
-.category-menu.open {
+.category-menu {
+    left: 0;
+}
+.pages-menu {
+    left: 56px;
+}
+.category-menu.open,
+.pages-menu.open {
     display: block;
 }
-.category-menu h2 {
+.category-menu h2,
+.pages-menu h2 {
     margin: 0 0 15px;
     padding-bottom: 10px;
     border-bottom: 1px solid #b39461;
@@ -149,16 +171,18 @@ a:hover {
     font-weight: bold;
     font-size: 17px;
 }
-.subcategory-list {
+.subcategory-list,
+.pages-list {
     list-style: none;
     padding: 5px 0 0 15px;
     margin: 0;
 }
-.subcategory-list li {
+.subcategory-list li,
+.pages-list li {
     padding: 8px 10px;
     border-bottom: 1px solid #e3d2b1;
     font-size: 15px;
-    line-height: 1.4;
+    line-height: 1.5;
 }
 .subcategory-code {
     font-weight: bold;
@@ -168,6 +192,13 @@ a:hover {
     float: right;
     color: #806b4e;
     font-size: 13px;
+}
+.pages-list a {
+    font-weight: bold;
+    text-decoration: none;
+}
+.pages-list a:hover {
+    text-decoration: underline;
 }
 .menu-message {
     font-size: 14px;
@@ -292,6 +323,19 @@ footer {
         grid-template-columns: auto minmax(0, 1fr) auto;
         gap: 7px;
     }
+    .menu-left {
+        gap: 5px;
+    }
+    .menu-toggle {
+        width: 43px;
+        height: 43px;
+    }
+    .pages-toggle {
+        min-width: 65px;
+        height: 43px;
+        padding: 7px 8px;
+        font-size: 13px;
+    }
     .selected-category {
         padding: 7px 8px;
         font-size: 12px;
@@ -300,9 +344,13 @@ footer {
         padding: 7px 8px;
         font-size: 12px;
     }
-    .menu-toggle {
-        width: 43px;
-        height: 43px;
+    .category-menu,
+    .pages-menu {
+        top: 50px;
+        width: min(360px, calc(100vw - 32px));
+    }
+    .pages-menu {
+        left: 0;
     }
 }
 @media (max-width: 420px) {
@@ -322,7 +370,8 @@ footer {
         grid-area: selected;
         width: 100%;
     }
-    .category-menu {
+    .category-menu,
+    .pages-menu {
         top: 50px;
     }
     .search-row {
@@ -359,10 +408,21 @@ footer {
                 <path d="M3 18h18"></path>
             </svg>
         </button>
+        <button id="pagesToggle" class="pages-toggle" type="button" aria-expanded="false" aria-controls="pagesMenu">
+            Oldalak
+        </button>
+
         <nav id="categoryMenu" class="category-menu" aria-label="Adatbázis kategóriái">
             <h2>Kategóriák</h2>
             <div id="categoryList">
                 <div class="menu-message">A kategóriák betöltése...</div>
+            </div>
+        </nav>
+
+        <nav id="pagesMenu" class="pages-menu" aria-label="Kapcsolódó oldalak">
+            <h2>Oldalak</h2>
+            <div id="pagesList">
+                <div class="menu-message">Az oldalak betöltése...</div>
             </div>
         </nav>
     </div>
@@ -415,7 +475,6 @@ footer {
 <script>
 const API = "https://pinguana.fandom.com/hu/api.php";
 const WIKI_HOME = "https://pinguana.fandom.com/hu/wiki/Pinguán_Unio";
-const PAB_PAGE = "https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód";
 let databaseCache = null;
 
 // Fandom API-kérés
@@ -457,10 +516,10 @@ async function loadDatabase() {
     return databaseCache;
 }
 
-// Bejegyzések számának frissítése
+// Csak a P.Á.B. kódrekordok számolása
 function updateEntryCount(database) {
     const countElement = document.getElementById("entryCount");
-    const count = Object.keys(database).length;
+    const count = Object.keys(database).filter(code => /^[A-Z]{2}\s/.test(code)).length;
     countElement.textContent = count + " db bejegyzés";
 }
 
@@ -509,11 +568,8 @@ function buildCategoryGroups(database) {
 // Kategórialista megjelenítése
 async function displayCategories() {
     const container = document.getElementById("categoryList");
-    container.innerHTML = `
-        <div class="menu-message">
-            Kategóriák betöltése...
-        </div>
-    `;
+    container.innerHTML = '<div class="menu-message">Kategóriák betöltése...</div>';
+
     try {
         const database = await loadDatabase();
         updateEntryCount(database);
@@ -571,25 +627,115 @@ async function displayCategories() {
     }
 }
 
-// Menü megnyitása és bezárása
-const menuToggle = document.getElementById("menuToggle");
-const categoryMenu = document.getElementById("categoryMenu");
+// Oldalak menü betöltése az adatbázisból
+async function displayPages() {
+    const container = document.getElementById("pagesList");
+    container.innerHTML = '<div class="menu-message">Oldalak betöltése...</div>';
 
-menuToggle.addEventListener("click", async function() {
-    const isOpen = categoryMenu.classList.toggle("open");
+    try {
+        const database = await loadDatabase();
+        const groups = database.OLDALAK;
+
+        container.replaceChildren();
+
+        if (!Array.isArray(groups) || groups.length === 0) {
+            container.textContent = "Nincsenek oldalak megadva az adatbázisban.";
+            return;
+        }
+
+        for (const group of groups) {
+            const section = document.createElement("section");
+            section.className = "main-category";
+
+            const title = document.createElement("div");
+            title.className = "main-category-title";
+            title.textContent = group.nev || "Névtelen főkategória";
+            section.appendChild(title);
+
+            const list = document.createElement("ul");
+            list.className = "pages-list";
+
+            for (const page of (group.oldalak || [])) {
+                if (!page.nev || !page.url) {
+                    continue;
+                }
+
+                const item = document.createElement("li");
+                const link = document.createElement("a");
+
+                link.href = page.url;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = page.nev;
+
+                item.appendChild(link);
+                list.appendChild(item);
+            }
+
+            section.appendChild(list);
+            container.appendChild(section);
+        }
+    } catch (error) {
+        console.error("Oldalak betöltési hiba:", error);
+        container.textContent = "Nem sikerült betölteni az oldalakat az adatbázisból.";
+    }
+}
+
+// Menüelemek
+const menuToggle = document.getElementById("menuToggle");
+const pagesToggle = document.getElementById("pagesToggle");
+const categoryMenu = document.getElementById("categoryMenu");
+const pagesMenu = document.getElementById("pagesMenu");
+
+// Kategóriamenü megnyitása
+menuToggle.addEventListener("click", async function(event) {
+    event.stopPropagation();
+
+    const isOpen = !categoryMenu.classList.contains("open");
+    pagesMenu.classList.remove("open");
+    pagesToggle.setAttribute("aria-expanded", "false");
+
+    categoryMenu.classList.toggle("open", isOpen);
     menuToggle.setAttribute("aria-expanded", String(isOpen));
+
     if (isOpen) {
         await displayCategories();
     }
 });
 
+// Oldalak menü megnyitása
+pagesToggle.addEventListener("click", async function(event) {
+    event.stopPropagation();
+
+    const isOpen = !pagesMenu.classList.contains("open");
+    categoryMenu.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+
+    pagesMenu.classList.toggle("open", isOpen);
+    pagesToggle.setAttribute("aria-expanded", String(isOpen));
+
+    if (isOpen) {
+        await displayPages();
+    }
+});
+
 // Menü bezárása, ha a felhasználó máshová kattint
 document.addEventListener("click", function(event) {
-    const clickedInsideMenu = categoryMenu.contains(event.target);
-    const clickedMenuButton = menuToggle.contains(event.target);
-    if (!clickedInsideMenu && !clickedMenuButton) {
+    const clickedInsideCategory = categoryMenu.contains(event.target);
+    const clickedInsidePages = pagesMenu.contains(event.target);
+    const clickedCategoryButton = menuToggle.contains(event.target);
+    const clickedPagesButton = pagesToggle.contains(event.target);
+
+    if (
+        !clickedInsideCategory &&
+        !clickedInsidePages &&
+        !clickedCategoryButton &&
+        !clickedPagesButton
+    ) {
         categoryMenu.classList.remove("open");
+        pagesMenu.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
+        pagesToggle.setAttribute("aria-expanded", "false");
     }
 });
 
@@ -597,7 +743,9 @@ document.addEventListener("click", function(event) {
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
         categoryMenu.classList.remove("open");
+        pagesMenu.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
+        pagesToggle.setAttribute("aria-expanded", "false");
     }
 });
 
@@ -607,6 +755,7 @@ function displayDescription(description) {
     container.replaceChildren();
     const text = String(description || "").replace(/Pinguán Unió/g, "Pinguán Unio");
     const parts = text.split("Pinguán Unio");
+
     parts.forEach((part, index) => {
         container.appendChild(document.createTextNode(part));
         if (index < parts.length - 1) {
@@ -623,6 +772,7 @@ function displayDescription(description) {
 // Egy kép pontos címének lekérése
 async function getImageUrl(filename) {
     const namespaces = ["File:", "Fájl:"];
+
     for (const namespace of namespaces) {
         try {
             const data = await apiRequest({
@@ -633,7 +783,9 @@ async function getImageUrl(filename) {
                 format: "json",
                 origin: "*"
             });
+
             const pages = Object.values(data.query.pages);
+
             for (const page of pages) {
                 if (page.imageinfo && page.imageinfo.length > 0) {
                     return page.imageinfo[0].url;
@@ -643,6 +795,7 @@ async function getImageUrl(filename) {
             console.warn("Nem sikerült a fájlnév lekérése:", namespace, error);
         }
     }
+
     return "https://pinguana.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(filename);
 }
 
