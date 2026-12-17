@@ -48,7 +48,9 @@ a:hover {
 .menu-area {
     position: relative;
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 12px;
     margin-top: 18px;
 }
 .menu-toggle {
@@ -73,6 +75,12 @@ a:hover {
     stroke-width: 2;
     fill: none;
     stroke-linecap: round;
+}
+.entry-count {
+    font-size: 15px;
+    font-weight: bold;
+    color: #765126;
+    white-space: nowrap;
 }
 .category-menu {
     display: none;
@@ -257,6 +265,9 @@ footer {
     #result {
         padding: 18px;
     }
+    .entry-count {
+        font-size: 13px;
+    }
 }
 </style>
 </head>
@@ -280,6 +291,7 @@ footer {
             <path d="M3 18h18"></path>
         </svg>
     </button>
+    <span id="entryCount" class="entry-count" aria-live="polite">Adatok betöltése...</span>
     <nav id="categoryMenu" class="category-menu" aria-label="Adatbázis kategóriái">
         <h2>Kategóriák</h2>
         <div id="categoryList">
@@ -373,6 +385,13 @@ async function loadDatabase() {
     return databaseCache;
 }
 
+// Bejegyzések számának frissítése
+function updateEntryCount(database) {
+    const countElement = document.getElementById("entryCount");
+    const count = Object.keys(database).length;
+    countElement.textContent = count + " db bejegyzés";
+}
+
 // Kategóriák előállítása az adatbázisból
 function buildCategoryGroups(database) {
     const groups = {};
@@ -383,8 +402,6 @@ function buildCategoryGroups(database) {
         }
         const mainCode = match[1];
         const subCode = match[2];
-
-        // A fő- és alkategória nevét közvetlenül a Lua-adatbázisból olvassuk.
         const mainName = entry.fokategoria || ("Főkategória " + mainCode);
         const subName = entry.alkategoria || entry.kategoria || ("Alkategória " + subCode);
 
@@ -395,7 +412,6 @@ function buildCategoryGroups(database) {
                 subcategories: {}
             };
         }
-
         if (!groups[mainCode].subcategories[subCode]) {
             groups[mainCode].subcategories[subCode] = {
                 code: subCode,
@@ -403,7 +419,6 @@ function buildCategoryGroups(database) {
                 count: 0
             };
         }
-
         groups[mainCode].subcategories[subCode].count++;
     }
     return groups;
@@ -419,6 +434,7 @@ async function displayCategories() {
     `;
     try {
         const database = await loadDatabase();
+        updateEntryCount(database);
         const groups = buildCategoryGroups(database);
         container.replaceChildren();
         const mainCodes = Object.keys(groups).sort();
@@ -469,6 +485,7 @@ async function displayCategories() {
     } catch (error) {
         console.error("Kategórialista betöltési hiba:", error);
         container.textContent = "Nem sikerült betölteni a kategóriákat. Próbáld újra később.";
+        document.getElementById("entryCount").textContent = "Nem elérhető";
     }
 }
 
@@ -605,6 +622,7 @@ async function search() {
 
     try {
         const database = await loadDatabase();
+        updateEntryCount(database);
         const entry = database[code];
 
         if (!entry) {
@@ -642,6 +660,14 @@ document.getElementById("code").addEventListener("keydown", event => {
         search();
     }
 });
+
+// Bejegyzésszám betöltése már az oldal megnyitásakor
+loadDatabase()
+    .then(updateEntryCount)
+    .catch(error => {
+        console.error("Bejegyzésszám betöltési hiba:", error);
+        document.getElementById("entryCount").textContent = "Nem elérhető";
+    });
 </script>
 </body>
 </html>
