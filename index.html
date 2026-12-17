@@ -1,72 +1,56 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>P.Á.B. Kódkereső – Pinguán Unio</title>
-
 <style>
 * {
     box-sizing: border-box;
 }
-
 body {
     margin: 0;
     padding: 30px 16px;
     font-family: Georgia, serif;
     color: #382817;
-    background: linear-gradient(
-        rgba(244,230,197,.92),
-        rgba(232,211,167,.96)
-    );
+    background: linear-gradient(rgba(244,230,197,.92), rgba(232,211,167,.96));
     min-height: 100vh;
 }
-
 .container {
     max-width: 850px;
     margin: auto;
 }
-
 header {
     text-align: center;
     padding: 30px 15px;
     border-bottom: 3px double #8a642d;
 }
-
 header h1 {
     font-size: clamp(27px, 5vw, 43px);
     margin: 0 0 10px;
     letter-spacing: 2px;
 }
-
 header p {
     font-style: italic;
     margin: 0;
 }
-
-header a,
-footer a {
+header a, footer a {
     font-weight: bold;
 }
-
 a {
     color: #765126;
 }
-
 a:hover {
     color: #523817;
 }
-
 /* Menü */
-
 .menu-area {
     position: relative;
     display: flex;
     justify-content: flex-end;
     margin-top: 18px;
 }
-
 .menu-toggle {
     width: 48px;
     height: 45px;
@@ -79,11 +63,9 @@ a:hover {
     border-radius: 7px;
     cursor: pointer;
 }
-
 .menu-toggle:hover {
     background: #523817;
 }
-
 .menu-toggle svg {
     width: 27px;
     height: 27px;
@@ -92,7 +74,6 @@ a:hover {
     fill: none;
     stroke-linecap: round;
 }
-
 .category-menu {
     display: none;
     position: absolute;
@@ -108,22 +89,18 @@ a:hover {
     border-radius: 10px;
     box-shadow: 0 6px 18px #6c4a2940;
 }
-
 .category-menu.open {
     display: block;
 }
-
 .category-menu h2 {
     margin: 0 0 15px;
     padding-bottom: 10px;
     border-bottom: 1px solid #b39461;
     font-size: 21px;
 }
-
 .main-category {
     margin-bottom: 16px;
 }
-
 .main-category-title {
     padding: 9px 10px;
     background: #ead8b5;
@@ -132,39 +109,32 @@ a:hover {
     font-weight: bold;
     font-size: 17px;
 }
-
 .subcategory-list {
     list-style: none;
     padding: 5px 0 0 15px;
     margin: 0;
 }
-
 .subcategory-list li {
     padding: 8px 10px;
     border-bottom: 1px solid #e3d2b1;
     font-size: 15px;
     line-height: 1.4;
 }
-
 .subcategory-code {
     font-weight: bold;
     color: #765126;
 }
-
 .category-count {
     float: right;
     color: #806b4e;
     font-size: 13px;
 }
-
 .menu-message {
     font-size: 14px;
     line-height: 1.5;
     padding: 8px;
 }
-
 /* Kereső */
-
 .search-box {
     margin: 35px auto;
     padding: 25px;
@@ -174,19 +144,16 @@ a:hover {
     box-shadow: 0 5px 15px #6c4a2925;
     text-align: center;
 }
-
 .search-box label {
     display: block;
     font-size: 20px;
     margin-bottom: 15px;
     font-weight: bold;
 }
-
 .search-row {
     display: flex;
     gap: 10px;
 }
-
 input {
     flex: 1;
     min-width: 0;
@@ -197,7 +164,6 @@ input {
     background: #fffaf0;
     color: #382817;
 }
-
 button {
     padding: 14px 22px;
     border: 0;
@@ -207,13 +173,10 @@ button {
     font-size: 16px;
     cursor: pointer;
 }
-
 button:hover {
     background: #523817;
 }
-
 /* Találat */
-
 #result {
     display: none;
     padding: 28px;
@@ -222,19 +185,16 @@ button:hover {
     border-radius: 12px;
     box-shadow: 0 5px 15px #6c4a2925;
 }
-
 #result h2 {
     margin-top: 0;
     font-size: 29px;
     border-bottom: 1px solid #b39461;
     padding-bottom: 12px;
 }
-
 .info {
     line-height: 1.8;
     font-size: 17px;
 }
-
 .description {
     margin-top: 20px;
     padding: 15px;
@@ -242,17 +202,12 @@ button:hover {
     border-left: 4px solid #98713c;
     line-height: 1.7;
 }
-
 .images {
     display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(220px, 1fr)
-    );
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
     margin-top: 25px;
 }
-
 .image-card {
     text-align: center;
     padding: 12px;
@@ -260,19 +215,16 @@ button:hover {
     border: 1px solid #b39461;
     border-radius: 8px;
 }
-
 .image-card img {
     display: block;
     width: 100%;
     height: 240px;
     object-fit: contain;
 }
-
 .image-card p {
     font-weight: bold;
     margin-bottom: 4px;
 }
-
 .image-error {
     min-height: 100px;
     display: flex;
@@ -282,13 +234,11 @@ button:hover {
     font-size: 14px;
     padding: 15px;
 }
-
 .message {
     text-align: center;
     padding: 20px;
     font-size: 17px;
 }
-
 footer {
     margin-top: 40px;
     padding: 20px;
@@ -297,805 +247,401 @@ footer {
     font-size: 14px;
     line-height: 2;
 }
-
 @media (max-width: 520px) {
     .search-row {
         flex-direction: column;
     }
-
     .search-row button {
         width: 100%;
     }
-
     #result {
         padding: 18px;
     }
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
 <header>
     <h1>
-        <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód"
-           target="_blank"
-           rel="noopener">
-            P.Á.B. Kódkereső
-        </a>
+        <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód" target="_blank" rel="noopener">P.Á.B. Kódkereső</a>
     </h1>
-
     <p>
-        <a href="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio"
-           target="_blank"
-           rel="noopener">
-            Pinguán Unio
-        </a>
+        <a href="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio" target="_blank" rel="noopener">Pinguán Unio</a>
         – Hivatalos nyilvántartás
     </p>
 </header>
-
 <!-- Kategóriamenü -->
-
 <div class="menu-area">
-
-    <button
-        id="menuToggle"
-        class="menu-toggle"
-        type="button"
-        aria-label="Kategóriamenü megnyitása"
-        aria-expanded="false"
-        aria-controls="categoryMenu">
-
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Kategóriamenü megnyitása" aria-expanded="false" aria-controls="categoryMenu">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6h18"></path>
             <path d="M3 12h18"></path>
             <path d="M3 18h18"></path>
         </svg>
-
     </button>
-
-    <nav
-        id="categoryMenu"
-        class="category-menu"
-        aria-label="Adatbázis kategóriái">
-
+    <nav id="categoryMenu" class="category-menu" aria-label="Adatbázis kategóriái">
         <h2>Kategóriák</h2>
-
         <div id="categoryList">
-            <div class="menu-message">
-                A kategóriák betöltése...
-            </div>
+            <div class="menu-message">A kategóriák betöltése...</div>
         </div>
-
     </nav>
-
 </div>
-
 <!-- Keresőmező -->
-
 <section class="search-box">
-
     <label for="code">
         Add meg a keresett
-        <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód"
-           target="_blank"
-           rel="noopener">
-            P.Á.B. Kód
-        </a>
+        <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód" target="_blank" rel="noopener">P.Á.B. Kód</a>
         kódot!
     </label>
-
     <div class="search-row">
-
-        <input
-            id="code"
-            type="text"
-            placeholder="Például: AA 000000"
-            autocomplete="off"
-        >
-
-        <button id="searchButton">
-            Keresés
-        </button>
-
+        <input id="code" type="text" placeholder="Például: AA 000000" autocomplete="off">
+        <button id="searchButton">Keresés</button>
     </div>
-
 </section>
-
-<div id="message" class="message">
-    Írd be a keresett kódot a kereséshez!
-</div>
-
+<div id="message" class="message">Írd be a keresett kódot a kereséshez!</div>
 <!-- Keresési találat -->
-
 <section id="result">
-
     <h2 id="name"></h2>
-
     <div class="info">
-
-        <div>
-            <strong>Kód:</strong>
-            <span id="codeResult"></span>
-        </div>
-
-        <div>
-            <strong>Kategória:</strong>
-            <span id="category"></span>
-        </div>
-
-        <div>
-            <strong>Állapot:</strong>
-            <span id="status"></span>
-        </div>
-
+        <div><strong>Kód:</strong> <span id="codeResult"></span></div>
+        <div><strong>Kategória:</strong> <span id="category"></span></div>
+        <div><strong>Állapot:</strong> <span id="status"></span></div>
     </div>
-
     <div class="description" id="description"></div>
-
     <div class="images" id="images"></div>
-
 </section>
-
 <footer>
-
-    <a href="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio"
-       target="_blank"
-       rel="noopener">
-        Pinguán Unio
-    </a>
-
+    <a href="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio" target="_blank" rel="noopener">Pinguán Unio</a>
     –
-
-    <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód"
-       target="_blank"
-       rel="noopener">
-        P.Á.B. Kódnyilvántartás
-    </a>
-
+    <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód" target="_blank" rel="noopener">P.Á.B. Kódnyilvántartás</a>
     <br>
-
-    <a href="https://pinguana.fandom.com/hu/wiki/Main_Page"
-       target="_blank"
-       rel="noopener">
-        Pinguána-wiki
-    </a>
-
+    <a href="https://pinguana.fandom.com/hu/wiki/Main_Page" target="_blank" rel="noopener">Pinguána-wiki</a>
 </footer>
-
 </div>
-
 <script>
-
 const API = "https://pinguana.fandom.com/hu/api.php";
-
-const WIKI_HOME =
-    "https://pinguana.fandom.com/hu/wiki/Pinguán_Unio";
-
-const PAB_PAGE =
-    "https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód";
-
+const WIKI_HOME = "https://pinguana.fandom.com/hu/wiki/Pinguán_Unio";
+const PAB_PAGE = "https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód";
 let databaseCache = null;
 
-
-// Főkategóriák nevei
-
-const mainCategoryNames = {
-    A: "Közigazgatás"
-};
-
-
 // Fandom API-kérés
-
 async function apiRequest(parameters) {
-
     const url = new URL(API);
-
     for (const [key, value] of Object.entries(parameters)) {
         url.searchParams.set(key, value);
     }
-
     const response = await fetch(url);
-
     if (!response.ok) {
         throw new Error("A Fandom API nem válaszolt megfelelően.");
     }
-
     const data = await response.json();
-
     if (data.error) {
         throw new Error(data.error.info || "API-hiba.");
     }
-
     return data;
 }
 
-
 // Fájlnevek egységesítése
-
 function normalizeFilename(name) {
-
     return String(name)
         .replace(/\_/g, " ")
         .normalize("NFC")
         .trim()
         .toLocaleLowerCase("hu");
-
 }
 
-
 // Adatbázis betöltése
-
 async function loadDatabase() {
-
     if (databaseCache) {
         return databaseCache;
     }
-
     const data = await apiRequest({
-
         action: "parse",
         page: "P.Á.B._API",
         prop: "text",
         format: "json",
         origin: "*"
-
     });
-
     const html = data.parse.text["*"];
-
-    const parsed = new DOMParser().parseFromString(
-        html,
-        "text/html"
-    );
-
+    const parsed = new DOMParser().parseFromString(html, "text/html");
     const content = (
         parsed.querySelector(".mw-parser-output") ||
         parsed.body
     ).textContent.trim();
-
     databaseCache = JSON.parse(content);
-
     return databaseCache;
 }
 
-
 // Kategóriák előállítása az adatbázisból
-
 function buildCategoryGroups(database) {
-
     const groups = {};
-
     for (const [code, entry] of Object.entries(database)) {
-
         const match = code.match(/^([A-Z])([A-Z])\s/);
-
         if (!match) {
             continue;
         }
-
         const mainCode = match[1];
         const subCode = match[2];
 
-        const mainName =
-            mainCategoryNames[mainCode] ||
-            "Főkategória " + mainCode;
-
-        const subName =
-            entry.kategoria || "Nincs megadva";
+        // A fő- és alkategória nevét közvetlenül a Lua-adatbázisból olvassuk.
+        const mainName = entry.fokategoria || ("Főkategória " + mainCode);
+        const subName = entry.alkategoria || entry.kategoria || ("Alkategória " + subCode);
 
         if (!groups[mainCode]) {
-
             groups[mainCode] = {
                 code: mainCode,
                 name: mainName,
                 subcategories: {}
             };
-
         }
 
         if (!groups[mainCode].subcategories[subCode]) {
-
             groups[mainCode].subcategories[subCode] = {
                 code: subCode,
                 name: subName,
                 count: 0
             };
-
         }
 
-        groups[mainCode]
-            .subcategories[subCode]
-            .count++;
-
+        groups[mainCode].subcategories[subCode].count++;
     }
-
     return groups;
 }
 
-
 // Kategórialista megjelenítése
-
 async function displayCategories() {
-
-    const container =
-        document.getElementById("categoryList");
-
+    const container = document.getElementById("categoryList");
     container.innerHTML = `
         <div class="menu-message">
             Kategóriák betöltése...
         </div>
     `;
-
     try {
-
         const database = await loadDatabase();
-
         const groups = buildCategoryGroups(database);
-
         container.replaceChildren();
-
         const mainCodes = Object.keys(groups).sort();
 
         if (mainCodes.length === 0) {
-
-            container.textContent =
-                "Nem található kategória az adatbázisban.";
-
+            container.textContent = "Nem található kategória az adatbázisban.";
             return;
         }
 
         for (const mainCode of mainCodes) {
-
             const group = groups[mainCode];
-
-            const mainSection =
-                document.createElement("section");
-
+            const mainSection = document.createElement("section");
             mainSection.className = "main-category";
 
-            const mainTitle =
-                document.createElement("div");
-
+            const mainTitle = document.createElement("div");
             mainTitle.className = "main-category-title";
-
-            mainTitle.textContent =
-                mainCode + " – " + group.name;
-
+            mainTitle.textContent = mainCode + " – " + group.name;
             mainSection.appendChild(mainTitle);
 
-            const subList =
-                document.createElement("ul");
-
+            const subList = document.createElement("ul");
             subList.className = "subcategory-list";
-
-            const subCodes =
-                Object.keys(group.subcategories).sort();
+            const subCodes = Object.keys(group.subcategories).sort();
 
             for (const subCode of subCodes) {
+                const subcategory = group.subcategories[subCode];
+                const item = document.createElement("li");
 
-                const subcategory =
-                    group.subcategories[subCode];
-
-                const item =
-                    document.createElement("li");
-
-                const codeLabel =
-                    document.createElement("span");
-
+                const codeLabel = document.createElement("span");
                 codeLabel.className = "subcategory-code";
+                codeLabel.textContent = subCode + " – ";
 
-                codeLabel.textContent =
-                    subCode + " – ";
+                const nameLabel = document.createElement("span");
+                nameLabel.textContent = subcategory.name;
 
-                const nameLabel =
-                    document.createElement("span");
-
-                nameLabel.textContent =
-                    subcategory.name;
-
-                const countLabel =
-                    document.createElement("span");
-
+                const countLabel = document.createElement("span");
                 countLabel.className = "category-count";
-
-                countLabel.textContent =
-                    subcategory.count + " db";
+                countLabel.textContent = subcategory.count + " db";
 
                 item.appendChild(codeLabel);
                 item.appendChild(nameLabel);
                 item.appendChild(countLabel);
-
                 subList.appendChild(item);
-
             }
 
             mainSection.appendChild(subList);
-
             container.appendChild(mainSection);
-
         }
-
     } catch (error) {
-
         console.error("Kategórialista betöltési hiba:", error);
-
-        container.textContent =
-            "Nem sikerült betölteni a kategóriákat. Próbáld újra később.";
-
+        container.textContent = "Nem sikerült betölteni a kategóriákat. Próbáld újra később.";
     }
-
 }
 
-
 // Menü megnyitása és bezárása
-
-const menuToggle =
-    document.getElementById("menuToggle");
-
-const categoryMenu =
-    document.getElementById("categoryMenu");
+const menuToggle = document.getElementById("menuToggle");
+const categoryMenu = document.getElementById("categoryMenu");
 
 menuToggle.addEventListener("click", async function() {
-
-    const isOpen =
-        categoryMenu.classList.toggle("open");
-
-    menuToggle.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-    );
-
+    const isOpen = categoryMenu.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
         await displayCategories();
     }
-
 });
-
 
 // Menü bezárása, ha a felhasználó máshová kattint
-
 document.addEventListener("click", function(event) {
-
-    const clickedInsideMenu =
-        categoryMenu.contains(event.target);
-
-    const clickedMenuButton =
-        menuToggle.contains(event.target);
-
+    const clickedInsideMenu = categoryMenu.contains(event.target);
+    const clickedMenuButton = menuToggle.contains(event.target);
     if (!clickedInsideMenu && !clickedMenuButton) {
-
         categoryMenu.classList.remove("open");
-
-        menuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
+        menuToggle.setAttribute("aria-expanded", "false");
     }
-
 });
-
 
 // Escape billentyűvel is bezárható
-
 document.addEventListener("keydown", function(event) {
-
     if (event.key === "Escape") {
-
         categoryMenu.classList.remove("open");
-
-        menuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
+        menuToggle.setAttribute("aria-expanded", "false");
     }
-
 });
 
-
 // Leírás megjelenítése
-// A Pinguán Unio szöveg automatikusan kattintható lesz.
-
 function displayDescription(description) {
-
-    const container =
-        document.getElementById("description");
-
+    const container = document.getElementById("description");
     container.replaceChildren();
-
-    const text = String(description || "")
-        .replace(/Pinguán Unió/g, "Pinguán Unio");
-
+    const text = String(description || "").replace(/Pinguán Unió/g, "Pinguán Unio");
     const parts = text.split("Pinguán Unio");
-
     parts.forEach((part, index) => {
-
-        container.appendChild(
-            document.createTextNode(part)
-        );
-
+        container.appendChild(document.createTextNode(part));
         if (index < parts.length - 1) {
-
-            const link =
-                document.createElement("a");
-
+            const link = document.createElement("a");
             link.href = WIKI_HOME;
             link.target = "_blank";
             link.rel = "noopener";
             link.textContent = "Pinguán Unio";
-
             container.appendChild(link);
-
         }
-
     });
-
 }
 
-
 // Egy kép pontos címének lekérése
-
 async function getImageUrl(filename) {
-
-    const namespaces = [
-        "File:",
-        "Fájl:"
-    ];
-
+    const namespaces = ["File:", "Fájl:"];
     for (const namespace of namespaces) {
-
         try {
-
             const data = await apiRequest({
-
                 action: "query",
                 titles: namespace + filename,
                 prop: "imageinfo",
                 iiprop: "url",
                 format: "json",
                 origin: "*"
-
             });
-
-            const pages = Object.values(
-                data.query.pages
-            );
-
+            const pages = Object.values(data.query.pages);
             for (const page of pages) {
-
-                if (
-                    page.imageinfo &&
-                    page.imageinfo.length > 0
-                ) {
-
+                if (page.imageinfo && page.imageinfo.length > 0) {
                     return page.imageinfo[0].url;
-
                 }
-
             }
-
         } catch (error) {
-
-            console.warn(
-                "Nem sikerült a fájlnév lekérése:",
-                namespace,
-                error
-            );
-
+            console.warn("Nem sikerült a fájlnév lekérése:", namespace, error);
         }
-
     }
-
-    // Tartalék megoldás
-
-    return (
-        "https://pinguana.fandom.com/wiki/Special:FilePath/" +
-        encodeURIComponent(filename)
-    );
-
+    return "https://pinguana.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(filename);
 }
 
-
 // Kép megjelenítése
-
 async function displayImage(image, container) {
-
-    const card =
-        document.createElement("div");
-
+    const card = document.createElement("div");
     card.className = "image-card";
 
-    const img =
-        document.createElement("img");
-
+    const img = document.createElement("img");
     img.alt = image.felirat || image.fajl;
 
-    const caption =
-        document.createElement("p");
+    const caption = document.createElement("p");
+    caption.textContent = image.felirat || image.fajl;
 
-    caption.textContent =
-        image.felirat || image.fajl;
-
-    const errorMessage =
-        document.createElement("div");
-
+    const errorMessage = document.createElement("div");
     errorMessage.className = "image-error";
-
-    errorMessage.textContent =
-        "A kép nem tölthető be: " + image.fajl;
-
+    errorMessage.textContent = "A kép nem tölthető be: " + image.fajl;
     errorMessage.style.display = "none";
 
     img.onerror = function() {
-
         if (!img.dataset.fallback) {
-
             img.dataset.fallback = "true";
-
-            img.src =
-                "https://pinguana.fandom.com/wiki/Special:FilePath/" +
-                encodeURIComponent(image.fajl);
-
+            img.src = "https://pinguana.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(image.fajl);
             return;
-
         }
-
         img.style.display = "none";
-
         errorMessage.style.display = "flex";
-
     };
 
     card.appendChild(img);
     card.appendChild(errorMessage);
     card.appendChild(caption);
-
     container.appendChild(card);
 
     try {
-
-        const imageUrl =
-            await getImageUrl(image.fajl);
-
+        const imageUrl = await getImageUrl(image.fajl);
         img.src = imageUrl;
-
     } catch (error) {
-
         console.error("Képbetöltési hiba:", error);
-
         img.dataset.fallback = "true";
-
-        img.src =
-            "https://pinguana.fandom.com/wiki/Special:FilePath/" +
-            encodeURIComponent(image.fajl);
-
+        img.src = "https://pinguana.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(image.fajl);
     }
-
 }
 
-
 // Keresés
-
 async function search() {
-
-    const input =
-        document.getElementById("code");
-
-    const code = input.value
-        .trim()
-        .toUpperCase();
-
-    const message =
-        document.getElementById("message");
-
-    const result =
-        document.getElementById("result");
+    const input = document.getElementById("code");
+    const code = input.value.trim().toUpperCase();
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
 
     result.style.display = "none";
-
-    message.textContent =
-        "Keresés folyamatban...";
+    message.textContent = "Keresés folyamatban...";
 
     if (!code) {
-
-        message.textContent =
-            "Kérlek, adj meg egy kódot!";
-
+        message.textContent = "Kérlek, adj meg egy kódot!";
         return;
-
     }
 
     try {
-
-        const database =
-            await loadDatabase();
-
-        const entry =
-            database[code];
+        const database = await loadDatabase();
+        const entry = database[code];
 
         if (!entry) {
-
-            message.textContent =
-                "Nem található ilyen P.Á.B. kód.";
-
+            message.textContent = "Nem található ilyen P.Á.B. kód.";
             return;
-
         }
 
-        // Alapadatok
-
-        document.getElementById("name").textContent =
-            entry.nev || "";
-
-        document.getElementById("codeResult").textContent =
-            code;
-
-        document.getElementById("category").textContent =
-            entry.kategoria || "Nincs megadva";
-
-        document.getElementById("status").textContent =
-            entry.allapot || "Nincs megadva";
+        document.getElementById("name").textContent = entry.nev || "";
+        document.getElementById("codeResult").textContent = code;
+        document.getElementById("category").textContent = entry.kategoria || "Nincs megadva";
+        document.getElementById("status").textContent = entry.allapot || "Nincs megadva";
 
         displayDescription(entry.leiras || "");
 
-        // Képek
-
-        const imageContainer =
-            document.getElementById("images");
-
+        const imageContainer = document.getElementById("images");
         imageContainer.replaceChildren();
-
         message.textContent = "";
-
         result.style.display = "block";
 
         for (const image of (entry.kepek || [])) {
-
-            await displayImage(
-                image,
-                imageContainer
-            );
-
+            await displayImage(image, imageContainer);
         }
-
     } catch (error) {
-
         console.error(error);
-
-        message.textContent =
-            "Nem sikerült betölteni az adatokat. " +
-            "Próbáld újra később.";
-
+        message.textContent = "Nem sikerült betölteni az adatokat. Próbáld újra később.";
     }
-
 }
 
-
 // Keresés gomb
-
-document
-    .getElementById("searchButton")
-    .addEventListener("click", search);
-
+document.getElementById("searchButton").addEventListener("click", search);
 
 // Enter billentyű
-
-document
-    .getElementById("code")
-    .addEventListener("keydown", event => {
-
-        if (event.key === "Enter") {
-            search();
-        }
-
-    });
-
+document.getElementById("code").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        search();
+    }
+});
 </script>
-
 </body>
 </html>
