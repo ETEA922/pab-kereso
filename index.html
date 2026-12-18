@@ -32,12 +32,20 @@ a:hover{color:#523817}
 .main-category{margin-bottom:16px}
 .main-category-title{padding:9px 10px;background:#ead8b5;border-left:4px solid #765126;border-radius:4px;font-weight:bold;font-size:17px}
 .subcategory-list,.pages-list{list-style:none;padding:5px 0 0 15px;margin:0}
-.subcategory-list li,.pages-list li{padding:8px 10px;border-bottom:1px solid #e3d2b1;font-size:15px;line-height:1.5}
+.subcategory-list li,.pages-list li{padding:0;border-bottom:1px solid #e3d2b1;font-size:15px;line-height:1.5}
 .subcategory-code{font-weight:bold;color:#765126}
 .category-count{float:right;color:#806b4e;font-size:13px}
+.pages-list li{padding:8px 10px}
 .pages-list a{font-weight:bold;text-decoration:none}
 .pages-list a:hover{text-decoration:underline}
 .menu-message{font-size:14px;line-height:1.5;padding:8px}
+/* Kattintható kategóriaelemek */
+.category-main-choice{display:block;width:100%;border:0;border-radius:4px;background:#ead8b5;color:#382817;text-align:left;font-family:Georgia,serif;font-weight:bold;font-size:17px;padding:9px 10px;cursor:pointer}
+.category-main-choice:hover{background:#dfc89f;color:#523817}
+.category-sub-choice{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:#382817;text-align:left;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+.category-sub-choice:hover{background:#ead8b5;color:#523817}
+.category-sub-choice .subcategory-code{font-weight:bold;color:#765126}
+.category-sub-choice .category-count{float:none;white-space:nowrap}
 .search-box{margin:35px auto;padding:25px;background:rgba(255,248,225,.7);border:2px solid #98713c;border-radius:12px;box-shadow:0 5px 15px #6c4a2925;text-align:center}
 .search-box label{display:block;font-size:20px;margin-bottom:15px;font-weight:bold}
 .search-row{display:flex;gap:10px}
@@ -54,7 +62,6 @@ button:hover{background:#523817}
 .image-card p{font-weight:bold;margin-bottom:4px}
 .image-error{min-height:100px;display:flex;align-items:center;justify-content:center;color:#8b3025;font-size:14px;padding:15px}
 .message{text-align:center;padding:20px;font-size:17px}
-/* Helyettesítő karakteres találati lista */
 #matches{display:none;margin:0 0 25px;padding:22px;background:rgba(255,248,225,.85);border:2px solid #98713c;border-radius:12px;box-shadow:0 5px 15px #6c4a2925}
 #matches h2{margin:0 0 8px;padding-bottom:12px;border-bottom:1px solid #b39461;font-size:23px}
 .match-info{margin:0 0 14px;font-size:14px;line-height:1.5}
@@ -123,7 +130,7 @@ footer{margin-top:40px;padding:20px;border-top:2px solid #98713c;text-align:cent
 <section class="search-box">
 <label for="code">Add meg a keresett <a href="https://pinguana.fandom.com/hu/wiki/P.Á.B._Kód" target="_blank" rel="noopener">P.Á.B. Kód</a> kódot!</label>
 <div class="search-row">
-<input id="code" type="text" placeholder="Például: AA 000000" autocomplete="off">
+<input id="code" type="text" placeholder="Például: AA 000000 vagy A? 00000?" autocomplete="off">
 <button id="searchButton" type="button">Keresés</button>
 </div>
 </section>
@@ -160,28 +167,20 @@ const API="https://pinguana.fandom.com/hu/api.php";
 const WIKI_HOME="https://pinguana.fandom.com/hu/wiki/Pinguán_Unio";
 let databaseCache=null;
 
-// Fandom API-kérés
 async function apiRequest(parameters){
 const url=new URL(API);
 for(const [key,value] of Object.entries(parameters)){
 url.searchParams.set(key,value);
 }
 const response=await fetch(url);
-if(!response.ok){
-throw new Error("A Fandom API nem válaszolt megfelelően.");
-}
+if(!response.ok)throw new Error("A Fandom API nem válaszolt megfelelően.");
 const data=await response.json();
-if(data.error){
-throw new Error(data.error.info||"API-hiba.");
-}
+if(data.error)throw new Error(data.error.info||"API-hiba.");
 return data;
 }
 
-// Adatbázis betöltése
 async function loadDatabase(){
-if(databaseCache){
-return databaseCache;
-}
+if(databaseCache)return databaseCache;
 const data=await apiRequest({
 action:"parse",
 page:"P.Á.B._API",
@@ -196,24 +195,16 @@ databaseCache=JSON.parse(content);
 return databaseCache;
 }
 
-// Csak a P.Á.B. kódrekordok számolása
 function updateEntryCount(database){
-const countElement=document.getElementById("entryCount");
 const count=Object.keys(database).filter(code=>/^[A-Z]{2}\s/.test(code)).length;
-countElement.textContent=count+" db bejegyzés";
+document.getElementById("entryCount").textContent=count+" db bejegyzés";
 }
 
-// Kijelölt főkategória frissítése
 function updateSelectedCategory(entry){
 const element=document.getElementById("selectedCategory");
-if(entry&&entry.fokategoria){
-element.textContent=entry.fokategoria+" Főkategória";
-}else{
-element.textContent="Nincs kijelölt főkategória!";
-}
+element.textContent=entry&&entry.fokategoria?entry.fokategoria+" Főkategória":"Nincs kijelölt főkategória!";
 }
 
-// Kategóriák előállítása az adatbázisból
 function buildCategoryGroups(database){
 const groups={};
 for(const [code,entry] of Object.entries(database)){
@@ -234,7 +225,15 @@ groups[mainCode].subcategories[subCode].count++;
 return groups;
 }
 
-// Kategórialista megjelenítése
+// Kategóriára kattintás: a megfelelő keresési minta beírása és keresése
+function searchCategory(pattern){
+const input=document.getElementById("code");
+input.value=pattern;
+categoryMenu.classList.remove("open");
+menuToggle.setAttribute("aria-expanded","false");
+search();
+}
+
 async function displayCategories(){
 const container=document.getElementById("categoryList");
 container.innerHTML='<div class="menu-message">Kategóriák betöltése...</div>';
@@ -252,27 +251,43 @@ for(const mainCode of mainCodes){
 const group=groups[mainCode];
 const mainSection=document.createElement("section");
 mainSection.className="main-category";
-const mainTitle=document.createElement("div");
-mainTitle.className="main-category-title";
+
+// Kattintható főkategória
+const mainTitle=document.createElement("button");
+mainTitle.type="button";
+mainTitle.className="category-main-choice";
 mainTitle.textContent=mainCode+" – "+group.name;
+mainTitle.title="Keresés ebben a főkategóriában";
+mainTitle.addEventListener("click",()=>searchCategory(mainCode+"? ??????"));
 mainSection.appendChild(mainTitle);
+
 const subList=document.createElement("ul");
 subList.className="subcategory-list";
 const subCodes=Object.keys(group.subcategories).sort();
+
 for(const subCode of subCodes){
 const subcategory=group.subcategories[subCode];
 const item=document.createElement("li");
-const codeLabel=document.createElement("span");
-codeLabel.className="subcategory-code";
-codeLabel.textContent=subCode+" – ";
-const nameLabel=document.createElement("span");
-nameLabel.textContent=subcategory.name;
+
+// Kattintható alkategória
+const choice=document.createElement("button");
+choice.type="button";
+choice.className="category-sub-choice";
+choice.title="Keresés ebben az alkategóriában";
+
+const label=document.createElement("span");
+label.className="subcategory-code";
+label.textContent=subCode+" – "+subcategory.name;
+
 const countLabel=document.createElement("span");
 countLabel.className="category-count";
 countLabel.textContent=subcategory.count+" db";
-item.appendChild(codeLabel);
-item.appendChild(nameLabel);
-item.appendChild(countLabel);
+
+choice.appendChild(label);
+choice.appendChild(countLabel);
+choice.addEventListener("click",()=>searchCategory(mainCode+subCode+" ??????"));
+
+item.appendChild(choice);
 subList.appendChild(item);
 }
 mainSection.appendChild(subList);
@@ -285,7 +300,6 @@ document.getElementById("entryCount").textContent="Nem elérhető";
 }
 }
 
-// Oldalak menü betöltése az adatbázisból
 async function displayPages(){
 const container=document.getElementById("pagesList");
 container.innerHTML='<div class="menu-message">Oldalak betöltése...</div>';
@@ -321,18 +335,16 @@ section.appendChild(list);
 container.appendChild(section);
 }
 }catch(error){
-console.error("Oldalak betöltési hiba:",error);
+console.error("Oldalak menü betöltési hiba:",error);
 container.textContent="Nem sikerült betölteni az oldalakat az adatbázisból.";
 }
 }
 
-// Menüelemek
 const menuToggle=document.getElementById("menuToggle");
 const pagesToggle=document.getElementById("pagesToggle");
 const categoryMenu=document.getElementById("categoryMenu");
 const pagesMenu=document.getElementById("pagesMenu");
 
-// Kategóriamenü megnyitása
 menuToggle.addEventListener("click",async function(event){
 event.stopPropagation();
 const isOpen=!categoryMenu.classList.contains("open");
@@ -343,7 +355,6 @@ menuToggle.setAttribute("aria-expanded",String(isOpen));
 if(isOpen)await displayCategories();
 });
 
-// Oldalak menü megnyitása
 pagesToggle.addEventListener("click",async function(event){
 event.stopPropagation();
 const isOpen=!pagesMenu.classList.contains("open");
@@ -354,7 +365,6 @@ pagesToggle.setAttribute("aria-expanded",String(isOpen));
 if(isOpen)await displayPages();
 });
 
-// Menü bezárása külső kattintásra
 document.addEventListener("click",function(event){
 const clickedInsideCategory=categoryMenu.contains(event.target);
 const clickedInsidePages=pagesMenu.contains(event.target);
@@ -368,7 +378,6 @@ pagesToggle.setAttribute("aria-expanded","false");
 }
 });
 
-// Escape billentyűvel is bezárható
 document.addEventListener("keydown",function(event){
 if(event.key==="Escape"){
 categoryMenu.classList.remove("open");
@@ -378,7 +387,6 @@ pagesToggle.setAttribute("aria-expanded","false");
 }
 });
 
-// Leírás megjelenítése
 function displayDescription(description){
 const container=document.getElementById("description");
 container.replaceChildren();
@@ -397,7 +405,6 @@ container.appendChild(link);
 });
 }
 
-// Egy kép pontos címének lekérése
 async function getImageUrl(filename){
 const namespaces=["File:","Fájl:"];
 for(const namespace of namespaces){
@@ -412,9 +419,7 @@ origin:"*"
 });
 const pages=Object.values(data.query.pages);
 for(const page of pages){
-if(page.imageinfo&&page.imageinfo.length>0){
-return page.imageinfo[0].url;
-}
+if(page.imageinfo&&page.imageinfo.length>0)return page.imageinfo[0].url;
 }
 }catch(error){
 console.warn("Nem sikerült a fájlnév lekérése:",namespace,error);
@@ -423,7 +428,6 @@ console.warn("Nem sikerült a fájlnév lekérése:",namespace,error);
 return "https://pinguana.fandom.com/wiki/Special:FilePath/"+encodeURIComponent(filename);
 }
 
-// Kép megjelenítése
 async function displayImage(image,container){
 const card=document.createElement("div");
 card.className="image-card";
@@ -458,12 +462,10 @@ img.src="https://pinguana.fandom.com/wiki/Special:FilePath/"+encodeURIComponent(
 }
 }
 
-// Egy rekord adatlapjának megjelenítése
 async function displayEntry(code,entry){
 const result=document.getElementById("result");
 const message=document.getElementById("message");
-const matches=document.getElementById("matches");
-matches.style.display="none";
+document.getElementById("matches").style.display="none";
 result.style.display="none";
 updateSelectedCategory(entry);
 document.getElementById("name").textContent=entry.nev||"";
@@ -480,7 +482,6 @@ await displayImage(image,imageContainer);
 }
 }
 
-// Keresési találatok megjelenítése
 function displayMatches(matches,pattern){
 const container=document.getElementById("matches");
 const list=document.getElementById("matchList");
@@ -514,13 +515,11 @@ list.appendChild(item);
 container.style.display="block";
 }
 
-// Kódmintából reguláris kifejezés készítése
 function createCodePattern(pattern){
 const escaped=pattern.replace(/[.*+^${}()|[\]\\]/g,"\\$&");
 return new RegExp("^"+escaped.replace(/\?/g,".")+"$");
 }
 
-// Keresés
 async function search(){
 const input=document.getElementById("code");
 const code=input.value.trim().toUpperCase().replace(/\s+/g," ");
@@ -538,12 +537,10 @@ return;
 try{
 const database=await loadDatabase();
 updateEntryCount(database);
-
-// Ha a kód kérdőjelet tartalmaz, helyettesítő karakteres keresés indul.
 if(code.includes("?")){
 const pattern=createCodePattern(code);
 const found=Object.entries(database)
-.filter(([key,entry])=>/^[A-Z]{2}\s\d{6}$/.test(key)&&pattern.test(key))
+.filter(([key])=>/^[A-Z]{2}\s\d{6}$/.test(key)&&pattern.test(key))
 .map(([key,entry])=>({code:key,entry}))
 .sort((a,b)=>a.code.localeCompare(b.code));
 message.textContent="";
@@ -555,8 +552,6 @@ return;
 displayMatches(found,code);
 return;
 }
-
-// Pontos kódkeresés
 const entry=database[code];
 if(!entry){
 message.textContent="Nem található ilyen P.Á.B. kód.";
@@ -570,21 +565,13 @@ message.textContent="Nem sikerült betölteni az adatokat. Próbáld újra kés�
 }
 }
 
-// Keresés gomb
 document.getElementById("searchButton").addEventListener("click",search);
-
-// Enter billentyű
 document.getElementById("code").addEventListener("keydown",event=>{
-if(event.key==="Enter"){
-search();
-}
+if(event.key==="Enter")search();
 });
 
-// Bejegyzésszám betöltése az oldal megnyitásakor
 loadDatabase()
-.then(database=>{
-updateEntryCount(database);
-})
+.then(database=>updateEntryCount(database))
 .catch(error=>{
 console.error("Bejegyzésszám betöltési hiba:",error);
 document.getElementById("entryCount").textContent="Nem elérhető";
